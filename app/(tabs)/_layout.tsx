@@ -1,7 +1,7 @@
 import React from "react";
 import { Tabs } from "expo-router";
 import { useTheme } from "react-native-paper";
-import { Atom, Dna } from "lucide-react-native";
+import { MessageCircle, Settings } from "lucide-react-native";
 
 export default function TabsLayout() {
   const { colors } = useTheme();
@@ -23,15 +23,19 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="a"
         options={{
-          title: "Atom",
-          tabBarIcon: ({ color, size }) => <Atom color={color} size={size} />,
+          title: "Home",
+          tabBarIcon: ({ color, size }) => (
+            <MessageCircle color={color} size={size} />
+          ),
         }}
       />
       <Tabs.Screen
         name="b"
         options={{
-          title: "Molecule",
-          tabBarIcon: ({ color, size }) => <Dna color={color} size={size} />,
+          title: "Settings",
+          tabBarIcon: ({ color, size }) => (
+            <Settings color={color} size={size} />
+          ),
         }}
       />
     </Tabs>
