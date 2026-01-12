@@ -19,7 +19,6 @@ export function ModalSheet({
   const { colors } = useTheme();
   const { tokens } = useDesign();
   const insets = useSafeAreaInsets();
-
   const canDismiss = state?.dismissible !== false;
   const translateY = React.useRef(new Animated.Value(0)).current;
   const opacity = React.useRef(new Animated.Value(0)).current;

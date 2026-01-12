@@ -20,6 +20,7 @@ import {
   Inter_600SemiBold,
   Inter_700Bold,
 } from "@expo-google-fonts/inter";
+import { TabProvider } from "../contexts/tabContext";
 
 void (async () => {
   try {
@@ -92,7 +93,9 @@ export default function RootLayout() {
               ModalUI={ModalSheet}
             >
               <AuthProvider>
-                <AppShell />
+                <TabProvider>
+                  <AppShell />
+                </TabProvider>
               </AuthProvider>
             </OverlayProvider>
           </DesignProvider>
