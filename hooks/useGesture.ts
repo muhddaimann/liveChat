@@ -2,9 +2,9 @@ import { useRef, useState } from "react";
 import {
   NativeScrollEvent,
   NativeSyntheticEvent,
-  ScrollView,
 } from "react-native";
 import { useTabs } from "../contexts/tabContext";
+import { useScroll } from "../hooks/useScroll";
 
 type Options = {
   hideOffset?: number;
@@ -21,14 +21,14 @@ export function useScrollTabs({
 }: Options = {}) {
   const { hideTabs, showTabs } = useTabs();
 
-  const scrollRef = useRef<ScrollView>(null);
+  const { scrollRef, onScroll: useScrollOnScroll, scrollToTop: useScrollToTop } = useScroll();
   const lastY = useRef(0);
   const lastAction = useRef<"hide" | "show" | null>(null);
   const settleTimer = useRef<NodeJS.Timeout | null>(null);
-
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    useScrollOnScroll(e);
     const y = e.nativeEvent.contentOffset.y;
     const diff = y - lastY.current;
 
@@ -67,7 +67,7 @@ export function useScrollTabs({
   };
 
   const scrollToTop = () => {
-    scrollRef.current?.scrollTo({ y: 0, animated: true });
+    useScrollToTop();
   };
 
   return {

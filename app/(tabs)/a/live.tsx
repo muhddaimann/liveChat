@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
-import { View, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
+import React, { useEffect, useState } from "react";
+import { ScrollView, View, KeyboardAvoidingView, Platform } from "react-native";
 import {
   useTheme,
   Text,
@@ -15,7 +15,9 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTabs } from "../../../contexts/tabContext";
 import { useLive } from "../../../hooks/useLive";
 import { useKeyboard } from "../../../hooks/useKeyboard";
+import { useScroll } from "../../../hooks/useScroll";
 import ChatComposer from "../../../components/shared/chatComposer";
+import ScrollToBottomButton from "../../../components/shared/scrollBottom";
 
 export default function Live() {
   const { colors } = useTheme();
@@ -25,12 +27,9 @@ export default function Live() {
   const { hideTabs, showTabs } = useTabs();
   const { meta, messages, sendUserMessage, endChat } = useLive(topic);
   const [text, setText] = useState("");
-  const scrollRef = useRef<ScrollView>(null);
 
-  useKeyboard({
-    scrollRef,
-    autoScrollBottom: true,
-  });
+  const { scrollRef, onScroll, scrollToBottom, isScrolledFromBottom } = useScroll();
+  const { keyboardVisible } = useKeyboard();
 
   useEffect(() => {
     hideTabs();
@@ -38,9 +37,7 @@ export default function Live() {
   }, []);
 
   useEffect(() => {
-    requestAnimationFrame(() => {
-      scrollRef.current?.scrollToEnd({ animated: true });
-    });
+    scrollToBottom();
   }, [messages]);
 
   const isConnected = meta.status === "connected";
@@ -128,97 +125,109 @@ export default function Live() {
       )}
 
       {isConnected && (
-        <KeyboardAvoidingView
-          style={{ flex: 1 }}
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-          keyboardVerticalOffset={tokens.spacing["3xl"]}
-        >
-          <ScrollView
-            ref={scrollRef}
-            contentContainerStyle={{
-              padding: tokens.spacing.md,
-              paddingBottom: tokens.spacing["3xl"],
-            }}
-            keyboardDismissMode="interactive"
-            keyboardShouldPersistTaps="handled"
+        <>
+          <KeyboardAvoidingView
+            style={{ flex: 1 }}
+            behavior={Platform.OS === "ios" ? "padding" : undefined}
+            keyboardVerticalOffset={tokens.spacing["3xl"]}
           >
-            {messages.map((m) => {
-              const isUser = m.from === "user";
+            <ScrollView
+              ref={scrollRef}
+              onScroll={onScroll}
+              scrollEventThrottle={16}
+              contentContainerStyle={{
+                padding: tokens.spacing.md,
+                paddingBottom: tokens.spacing["3xl"],
+              }}
+              keyboardDismissMode="interactive"
+              keyboardShouldPersistTaps="handled"
+            >
+              {messages.map((m) => {
+                const isUser = m.from === "user";
 
-              return (
-                <View
-                  key={m.id}
-                  style={{
-                    marginBottom: tokens.spacing.sm,
-                    flexDirection: isUser ? "row-reverse" : "row",
-                    alignItems: "flex-end",
-                    gap: tokens.spacing.xs,
-                  }}
-                >
-                  {!isUser && (
-                    <Avatar.Text
-                      size={28}
-                      label={(meta.agent?.name ?? "A")[0]}
-                      style={{ backgroundColor: colors.surfaceVariant }}
-                      color={colors.onSurfaceVariant}
-                    />
-                  )}
+                return (
+                  <View
+                    key={m.id}
+                    style={{
+                      marginBottom: tokens.spacing.sm,
+                      flexDirection: isUser ? "row-reverse" : "row",
+                      alignItems: "flex-end",
+                      gap: tokens.spacing.xs,
+                    }}
+                  >
+                    {!isUser && (
+                      <Avatar.Text
+                        size={28}
+                        label={(meta.agent?.name ?? "A")[0]}
+                        style={{ backgroundColor: colors.surfaceVariant }}
+                        color={colors.onSurfaceVariant}
+                      />
+                    )}
 
-                  <View style={{ maxWidth: "78%" }}>
-                    <Card
-                      style={{
-                        borderRadius: tokens.radii.lg,
-                        backgroundColor: isUser
-                          ? colors.primary
-                          : colors.surface,
-                      }}
-                    >
-                      <Card.Content
+                    <View style={{ maxWidth: "78%" }}>
+                      <Card
                         style={{
-                          paddingVertical: tokens.spacing.sm,
-                          paddingHorizontal: tokens.spacing.md,
+                          borderRadius: tokens.radii.lg,
+                          backgroundColor: isUser
+                            ? colors.primary
+                            : colors.surface,
                         }}
                       >
-                        <Text
+                        <Card.Content
                           style={{
-                            fontSize: tokens.typography.sizes.sm,
-                            color: isUser ? colors.onPrimary : colors.onSurface,
+                            paddingVertical: tokens.spacing.sm,
+                            paddingHorizontal: tokens.spacing.md,
                           }}
                         >
-                          {m.text}
-                        </Text>
-                      </Card.Content>
-                    </Card>
+                          <Text
+                            style={{
+                              fontSize: tokens.typography.sizes.sm,
+                              color: isUser
+                                ? colors.onPrimary
+                                : colors.onSurface,
+                            }}
+                          >
+                            {m.text}
+                          </Text>
+                        </Card.Content>
+                      </Card>
 
-                    <Text
-                      style={{
-                        marginTop: 2,
-                        fontSize: tokens.typography.sizes.xs,
-                        color: colors.onSurfaceVariant,
-                        textAlign: isUser ? "right" : "left",
-                      }}
-                    >
-                      {new Date(m.timestamp).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </Text>
+                      <Text
+                        style={{
+                          marginTop: 2,
+                          fontSize: tokens.typography.sizes.xs,
+                          color: colors.onSurfaceVariant,
+                          textAlign: isUser ? "right" : "left",
+                        }}
+                      >
+                        {new Date(m.timestamp).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </Text>
+                    </View>
                   </View>
-                </View>
-              );
-            })}
-          </ScrollView>
+                );
+              })}
+            </ScrollView>
 
-          <Divider />
+            <Divider />
 
-          <ChatComposer
-            value={text}
-            onChange={setText}
-            onSend={handleSend}
-            onSuggestionPress={setText}
-            disabled={!isConnected}
+            <ChatComposer
+              value={text}
+              onChange={setText}
+              onSend={handleSend}
+              onSuggestionPress={setText}
+              disabled={!isConnected}
+            />
+          </KeyboardAvoidingView>
+
+          <ScrollToBottomButton
+            visible={keyboardVisible && isScrolledFromBottom}
+            onPress={() => scrollToBottom()}
+            style={{ bottom: keyboardVisible ? tokens.spacing["3xl"] : tokens.spacing.md }}
           />
-        </KeyboardAvoidingView>
+        </>
       )}
     </View>
   );

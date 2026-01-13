@@ -1,19 +1,12 @@
 import { useEffect, useState } from "react";
-import { Keyboard, Platform, ScrollView } from "react-native";
+import { Keyboard, Platform } from "react-native";
 
 type UseKeyboardOptions = {
   onShow?: () => void;
   onHide?: () => void;
-  scrollRef?: React.RefObject<ScrollView | null>;
-  autoScrollBottom?: boolean;
 };
 
-export function useKeyboard({
-  onShow,
-  onHide,
-  scrollRef,
-  autoScrollBottom = false,
-}: UseKeyboardOptions = {}) {
+export function useKeyboard({ onShow, onHide }: UseKeyboardOptions = {}) {
   const [visible, setVisible] = useState(false);
   const [height, setHeight] = useState(0);
 
@@ -27,12 +20,6 @@ export function useKeyboard({
       setVisible(true);
       setHeight(e.endCoordinates?.height ?? 0);
       onShow?.();
-
-      if (autoScrollBottom && scrollRef?.current) {
-        requestAnimationFrame(() => {
-          scrollRef.current?.scrollToEnd({ animated: true });
-        });
-      }
     });
 
     const hideSub = Keyboard.addListener(hideEvent, () => {
@@ -45,7 +32,7 @@ export function useKeyboard({
       showSub.remove();
       hideSub.remove();
     };
-  }, [onShow, onHide, autoScrollBottom, scrollRef]);
+  }, [onShow, onHide]);
 
   return {
     keyboardVisible: visible,

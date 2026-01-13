@@ -6,8 +6,6 @@ import {
   Smartphone,
 } from "lucide-react-native";
 
-/* ================= TYPES ================= */
-
 export type UserPlan = {
   name: string;
   price: number;
@@ -58,8 +56,6 @@ export type HomeData = {
   featuredServices: Service[];
 };
 
-/* ================= DEMO DATA ================= */
-
 const demoData: HomeData = {
   msisdn: "012-3456789",
   plan: {
@@ -100,8 +96,6 @@ const demoData: HomeData = {
     },
   ],
 };
-
-/* ================= HOOK ================= */
 
 export function useHome() {
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
@@ -215,7 +209,6 @@ export function useHome() {
     activeServices,
     featuredServices: data.featuredServices,
     supportTopics,
-
     selectedTopic,
     selectSupportTopic: setSelectedTopicId,
     clearSupportTopic: () => setSelectedTopicId(null),
